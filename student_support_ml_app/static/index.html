@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Support Prediction</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #172033; background: #f4f7fb; }
+    body { margin: 0; }
+    main { max-width: 900px; margin: 0 auto; padding: 40px 20px 64px; }
+    header { margin-bottom: 28px; }
+    h1 { margin: 0 0 8px; font-size: clamp(2rem, 5vw, 2.8rem); }
+    h2 { margin-top: 0; }
+    p { line-height: 1.55; }
+    .muted { color: #596579; }
+    section { background: white; border: 1px solid #dfe6ef; border-radius: 14px; padding: 24px; margin: 18px 0; box-shadow: 0 6px 24px #1720330a; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    label { display: grid; gap: 7px; font-weight: 600; }
+    input, select, button { font: inherit; }
+    input, select { box-sizing: border-box; width: 100%; padding: 10px 11px; border: 1px solid #c8d2df; border-radius: 8px; background: white; }
+    input[type=file] { padding: 8px; }
+    button { border: 0; border-radius: 8px; padding: 11px 16px; background: #2457d6; color: white; font-weight: 700; cursor: pointer; margin-top: 18px; }
+    button:disabled { opacity: .55; cursor: wait; }
+    output { display: block; min-height: 1.5em; margin-top: 14px; color: #a11b1b; white-space: pre-wrap; }
+    pre { overflow: auto; padding: 14px; border-radius: 8px; background: #f4f7fb; font-size: .88rem; }
+    #prediction-result { border-left: 4px solid #2457d6; padding: 12px 16px; margin-top: 18px; background: #f4f7fb; }
+    [hidden] { display: none !important; }
+    @media (max-width: 560px) { main { padding: 24px 14px 40px; } section { padding: 18px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Student Support Prediction</h1>
+      <p class="muted">Train a model from labelled student data, then estimate support risk for an individual student.</p>
+    </header>
+
+    <section>
+      <h2>Train a model</h2>
+      <p class="muted">Upload a labelled CSV (maximum 2 MB, 5,000 rows, and 100 columns). The CSV is used for training and is not stored. The trained model is stored privately in Vercel Blob.</p>
+      <form id="training-form">
+        <div class="fields">
+          <label>Training CSV
+            <input name="file" type="file" accept=".csv,text/csv" required>
+          </label>
+          <label>Target column
+            <input name="target" value="needs_support" required>
+          </label>
+          <label>Metric
+            <select name="metric">
+              <option value="f1">F1</option>
+              <option value="accuracy">Accuracy</option>
+              <option value="recall">Recall</option>
+            </select>
+          </label>
+          <label>Target validation score
+            <input name="target_score" type="number" min="0.5" max="1" step="0.01" value="0.9">
+          </label>
+          <label>Test size
+            <input name="test_size" type="number" min="0.1" max="0.35" step="0.05" value="0.15">
+          </label>
+          <label>Validation size
+            <input name="validation_size" type="number" min="0.1" max="0.35" step="0.05" value="0.15">
+          </label>
+        </div>
+        <button id="train-button" type="submit">Train model</button>
+        <output id="training-status" aria-live="polite"></output>
+      </form>
+      <pre id="training-report" hidden></pre>
+    </section>
+
+    <section id="prediction-section" hidden>
+      <h2>Predict support risk</h2>
+      <p class="muted">Enter a value for every feature used by the trained model.</p>
+      <form id="prediction-form">
+        <div id="feature-fields" class="fields"></div>
+        <button id="predict-button" type="submit">Predict</button>
+        <output id="prediction-status" aria-live="polite"></output>
+      </form>
+      <div id="prediction-result" hidden></div>
+    </section>
+
+    <p class="muted">This is an educational decision-support tool, not a diagnosis. Review student context before making decisions. A model ID grants access to its saved model; do not share it.</p>
+  </main>
+  <script>
+    let activeModelId = null;
+    const trainingForm = document.querySelector("#training-form");
+    const trainingStatus = document.querySelector("#training-status");
+    const trainingReport = document.querySelector("#training-report");
+    const predictionSection = document.querySelector("#prediction-section");
+
+    function errorMessage(data, fallback) {
+      if (typeof data.detail === "string") return data.detail;
+      if (data.detail && data.detail.message) return data.detail.message;
+      return fallback;
+    }
+
+    trainingForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.querySelector("#train-button");
+      button.disabled = true;
+      trainingStatus.textContent = "Training models. This can take a little while…";
+      trainingReport.hidden = true;
+      try {
+        const response = await fetch("/api/train", { method: "POST", body: new FormData(trainingForm) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(errorMessage(data, "Training failed."));
+        activeModelId = data.model_id;
+        const featureFields = document.querySelector("#feature-fields");
+        featureFields.replaceChildren();
+        for (const feature of data.features) {
+          const label = document.createElement("label");
+          label.append(document.createTextNode(feature));
+          const input = document.createElement("input");
+          input.type = "number";
+          input.step = "any";
+          input.value = "50";
+          input.required = true;
+          input.dataset.feature = feature;
+          label.append(input);
+          featureFields.append(label);
+        }
+        predictionSection.hidden = false;
+        trainingStatus.textContent = "Training complete. The model was saved privately.";
+        const { model_id, ...report } = data;
+        trainingReport.textContent = JSON.stringify(report, null, 2);
+        trainingReport.hidden = false;
+        document.querySelector("#prediction-result").hidden = true;
+      } catch (error) {
+        trainingStatus.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#prediction-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.querySelector("#predict-button");
+      const status = document.querySelector("#prediction-status");
+      const resultBox = document.querySelector("#prediction-result");
+      button.disabled = true;
+      status.textContent = "Generating prediction…";
+      resultBox.hidden = true;
+      const values = {};
+      for (const input of document.querySelectorAll("#feature-fields input")) {
+        values[input.dataset.feature] = Number(input.value);
+      }
+      try {
+        const response = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model_id: activeModelId, values })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(errorMessage(data, "Prediction failed."));
+        status.textContent = "";
+        resultBox.textContent = `${data.prediction === "Yes" ? "Needs support" : "No support flag"} · ${(data.probability * 100).toFixed(1)}% probability · ${data.risk_band}`;
+        resultBox.hidden = false;
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

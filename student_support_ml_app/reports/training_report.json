@@ -1,0 +1,331 @@
+{
+  "eda": {
+    "rows": 320,
+    "columns": 5,
+    "column_types": {
+      "student_id": "object",
+      "attendance_pct": "float64",
+      "assignment_pct": "float64",
+      "quiz_score": "float64",
+      "needs_support": "object"
+    },
+    "missing": [
+      {
+        "column": "student_id",
+        "missing": 0
+      },
+      {
+        "column": "attendance_pct",
+        "missing": 0
+      },
+      {
+        "column": "assignment_pct",
+        "missing": 0
+      },
+      {
+        "column": "quiz_score",
+        "missing": 0
+      },
+      {
+        "column": "needs_support",
+        "missing": 0
+      }
+    ],
+    "duplicate_rows": 0,
+    "class_counts": {
+      "No": 285,
+      "Yes": 35
+    },
+    "numeric_summary": [
+      {
+        "feature": "attendance_pct",
+        "count": 320.0,
+        "mean": 76.828125,
+        "std": 12.487820633919794,
+        "min": 36.8,
+        "25%": 68.1,
+        "50%": 76.7,
+        "75%": 85.725,
+        "max": 100.0
+      },
+      {
+        "feature": "assignment_pct",
+        "count": 320.0,
+        "mean": 77.303125,
+        "std": 15.188231386468367,
+        "min": 36.4,
+        "25%": 68.375,
+        "50%": 78.55,
+        "75%": 88.14999999999999,
+        "max": 100.0
+      },
+      {
+        "feature": "quiz_score",
+        "count": 320.0,
+        "mean": 71.5521875,
+        "std": 15.846291306734825,
+        "min": 30.7,
+        "25%": 60.3,
+        "50%": 71.44999999999999,
+        "75%": 83.525,
+        "max": 100.0
+      }
+    ],
+    "correlation": [
+      {
+        "attendance_pct": 1.0,
+        "assignment_pct": -0.028,
+        "quiz_score": -0.021
+      },
+      {
+        "attendance_pct": -0.028,
+        "assignment_pct": 1.0,
+        "quiz_score": -0.068
+      },
+      {
+        "attendance_pct": -0.021,
+        "assignment_pct": -0.068,
+        "quiz_score": 1.0
+      }
+    ]
+  },
+  "cleaning": {
+    "rows_before": 320,
+    "rows_after": 320,
+    "duplicates_removed": 0,
+    "rows_with_unknown_target_removed": 0,
+    "missing_feature_cells": 0
+  },
+  "features": [
+    "attendance_pct",
+    "assignment_pct",
+    "quiz_score"
+  ],
+  "target": "needs_support",
+  "split": {
+    "train": {
+      "rows": 224,
+      "positive": 25
+    },
+    "validation": {
+      "rows": 48,
+      "positive": 5
+    },
+    "test": {
+      "rows": 48,
+      "positive": 5
+    }
+  },
+  "validation": {
+    "Logistic Regression": {
+      "accuracy": 0.6666666666666666,
+      "precision": 0.21052631578947367,
+      "recall": 0.8,
+      "f1": 0.3333333333333333,
+      "specificity": 0.6511627906976745,
+      "balanced_accuracy": 0.7255813953488373,
+      "roc_auc": 0.7720930232558141,
+      "log_loss": 0.6074687059651505,
+      "confusion_matrix": {
+        "TN": 28,
+        "FP": 15,
+        "FN": 1,
+        "TP": 4
+      },
+      "n": 48
+    },
+    "K-Nearest Neighbours": {
+      "accuracy": 0.8958333333333334,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0,
+      "balanced_accuracy": 0.5,
+      "roc_auc": 0.4604651162790698,
+      "log_loss": 3.118271685325373,
+      "confusion_matrix": {
+        "TN": 43,
+        "FP": 0,
+        "FN": 5,
+        "TP": 0
+      },
+      "n": 48
+    },
+    "Decision Tree": {
+      "accuracy": 0.5416666666666666,
+      "precision": 0.13043478260869565,
+      "recall": 0.6,
+      "f1": 0.21428571428571427,
+      "specificity": 0.5348837209302325,
+      "balanced_accuracy": 0.5674418604651162,
+      "roc_auc": 0.6162790697674418,
+      "log_loss": 2.0219778809058386,
+      "confusion_matrix": {
+        "TN": 23,
+        "FP": 20,
+        "FN": 2,
+        "TP": 3
+      },
+      "n": 48
+    },
+    "Gaussian Naive Bayes": {
+      "accuracy": 0.8958333333333334,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0,
+      "balanced_accuracy": 0.5,
+      "roc_auc": 0.827906976744186,
+      "log_loss": 0.26724921168378285,
+      "confusion_matrix": {
+        "TN": 43,
+        "FP": 0,
+        "FN": 5,
+        "TP": 0
+      },
+      "n": 48
+    }
+  },
+  "cross_validation": {
+    "Logistic Regression": {
+      "mean": 0.265021645021645,
+      "std": 0.08608446889283662,
+      "folds": [
+        0.1,
+        0.2857142857142857,
+        0.2727272727272727,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    "K-Nearest Neighbours": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Decision Tree": {
+      "mean": 0.20986213486213484,
+      "std": 0.05177066357803939,
+      "folds": [
+        0.18181818181818182,
+        0.25,
+        0.2222222222222222,
+        0.125,
+        0.2702702702702703
+      ]
+    },
+    "Gaussian Naive Bayes": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "tuning": {},
+  "leaderboard_validation": [
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.6666666666666666,
+      "precision": 0.21052631578947367,
+      "recall": 0.8,
+      "f1": 0.3333333333333333,
+      "specificity": 0.6511627906976745,
+      "balanced_accuracy": 0.7255813953488373,
+      "roc_auc": 0.7720930232558141,
+      "log_loss": 0.6074687059651505,
+      "confusion_matrix": {
+        "TN": 28,
+        "FP": 15,
+        "FN": 1,
+        "TP": 4
+      },
+      "n": 48
+    },
+    {
+      "model": "Decision Tree",
+      "accuracy": 0.5416666666666666,
+      "precision": 0.13043478260869565,
+      "recall": 0.6,
+      "f1": 0.21428571428571427,
+      "specificity": 0.5348837209302325,
+      "balanced_accuracy": 0.5674418604651162,
+      "roc_auc": 0.6162790697674418,
+      "log_loss": 2.0219778809058386,
+      "confusion_matrix": {
+        "TN": 23,
+        "FP": 20,
+        "FN": 2,
+        "TP": 3
+      },
+      "n": 48
+    },
+    {
+      "model": "K-Nearest Neighbours",
+      "accuracy": 0.8958333333333334,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0,
+      "balanced_accuracy": 0.5,
+      "roc_auc": 0.4604651162790698,
+      "log_loss": 3.118271685325373,
+      "confusion_matrix": {
+        "TN": 43,
+        "FP": 0,
+        "FN": 5,
+        "TP": 0
+      },
+      "n": 48
+    },
+    {
+      "model": "Gaussian Naive Bayes",
+      "accuracy": 0.8958333333333334,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0,
+      "balanced_accuracy": 0.5,
+      "roc_auc": 0.827906976744186,
+      "log_loss": 0.26724921168378285,
+      "confusion_matrix": {
+        "TN": 43,
+        "FP": 0,
+        "FN": 5,
+        "TP": 0
+      },
+      "n": 48
+    }
+  ],
+  "champion": "Logistic Regression",
+  "test_metrics": {
+    "accuracy": 0.5833333333333334,
+    "precision": 0.058823529411764705,
+    "recall": 0.2,
+    "f1": 0.09090909090909091,
+    "specificity": 0.627906976744186,
+    "balanced_accuracy": 0.413953488372093,
+    "roc_auc": 0.5581395348837209,
+    "log_loss": 0.683424048841506,
+    "confusion_matrix": {
+      "TN": 27,
+      "FP": 16,
+      "FN": 4,
+      "TP": 1
+    },
+    "n": 48
+  },
+  "metric": "f1",
+  "target_score": 0.99,
+  "tuning_ran": false
+}
